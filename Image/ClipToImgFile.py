@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 from PIL import Image, ImageGrab
 
 
@@ -30,13 +31,21 @@ def save_clip_img(dir):
     print(f'Saved {filepath}')
 
 def main():
-    mydir = Path(__file__).parent
+    outdir = None
+    if len(sys.argv) == 2:
+        p = Path(sys.argv[1])
+        if p.is_dir():
+            outdir = p
+
+    if not outdir:
+        print('out dir not requested')
+        return
 
     try:
         while True:
             input('Enter to add >>> ')
 
-            save_clip_img(mydir)
+            save_clip_img(outdir)
     except (KeyboardInterrupt, EOFError):
         print("\nEnd")
     finally:
