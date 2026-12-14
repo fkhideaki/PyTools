@@ -18,6 +18,7 @@ py PdfToPng.py <入力PDFファイル> [出力先ディレクトリ] [--dpi DPI]
 import argparse
 import sys
 from pathlib import Path
+from PIL import Image
 
 import pymupdf
 
@@ -59,6 +60,13 @@ def rotate_pdf_pages_to_png(pdf_path: str, output_dir: str, dpi: int, rot: int, 
         pix = page.get_pixmap(matrix=matrix, alpha=transparent)
         out_path = out_dir / f"{pdf_file.stem}_page{i:03d}.png"
         pix.save(str(out_path))
+        with Image.open(out_path) as img:
+            save_kwargs = {}
+            if img.info:
+                save_kwargs.update({k: v for k, v in img.info.items() if k != 'dpi'})
+            save_kwargs['dpi'] = (dpi, dpi)
+            img.save(out_path, **save_kwargs)
+
         output_paths.append(str(out_path))
         print(f"  保存: {out_path}")
 
